@@ -1,6 +1,8 @@
 blueprint:
   name: WindowGuard Climate Control
-  description: This blueprint intelligently manages your heating or cooling systems based on window sensor activity, conserving energy by suspending climate control when a window is open and restoring settings...
+  description: >
+    This blueprint intelligently manages your heating or cooling systems based on window sensor activity,
+    conserving energy by suspending climate control when a window is open and set home mode when its closed...
   domain: automation
 
   input:
@@ -48,15 +50,8 @@ action:
           - condition: state
             entity_id: !input window_sensor
             state: "on"
-
         sequence:
           - delay: !input window_open_delay
-
-          # Snapshot vor dem Abschalten erstellen
-          - service: scene.create
-            data:
-              scene_id: "{{ target_climate | replace('.', '_') }}_snapshot"
-              snapshot_entities: !input target_climate
 
           # Klima AUS
           - service: climate.turn_off
@@ -67,11 +62,12 @@ action:
           - condition: state
             entity_id: !input window_sensor
             state: "off"
-
         sequence:
           - delay: !input window_close_delay
 
-          # Szene wiederherstellen
-          - service: scene.turn_on
+          # Preset "home" setzen
+          - service: climate.set_preset_mode
             target:
-              entity_id: "scene.{{ target_climate | replace('.', '_') }}_snapshot"
+              entity_id: !input target_climate
+            data:
+              preset_mode: home
