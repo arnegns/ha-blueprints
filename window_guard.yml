@@ -65,6 +65,9 @@ action:
         sequence:
           - delay: !input window_close_delay
 
+          - service: climate.turn_on
+            target: !input target_climate
+          
           # Preset "home" setzen
           - service: climate.set_preset_mode
             target:
